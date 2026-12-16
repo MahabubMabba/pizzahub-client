@@ -2,17 +2,34 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signUp } from "../../lib/auth-client";
+import { signOut, signUp } from "../../lib/auth-client";
+import { useCurrentUser } from "../../lib/useUser";
 import { useToast } from "../../components/Providers";
 import ImageUpload from "../../components/ImageUpload";
-import { btnPrimary, cardCls, inputCls } from "../../components/ui";
+import { btnGhost, btnPrimary, cardCls, inputCls } from "../../components/ui";
 
 export default function SignupPage() {
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
   const [password, setPassword] = useState(""); const [role, setRole] = useState("user");
   const [image, setImage] = useState(""); const [busy, setBusy] = useState(false);
   const router = useRouter(); const toast = useToast();
-  useEffect(() => { if (new URLSearchParams(window.location.search).get("error") === "google") toast("Google signup failed. Check the Google Console redirect URI (http://localhost:8000/api/auth/callback/google).", "error"); }, [toast]);
+  const { user, loading: userLoading } = useCurrentUser();
+  const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000";
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("error") === "google") toast(`Google signup failed. Check the Google Console redirect URI (${serverUrl}/api/auth/callback/google).`, "error"); }, [toast, serverUrl]);
+  // Already logged in? Skip the signup form entirely and go to the dashboard.
+  useEffect(() => { if (user) router.replace("/dashboard"); }, [user, router]);
+  if (userLoading) return <p className="py-6 text-center text-sm text-zinc-500">Checking your session…</p>;
+  if (user) return (
+    <div className="mx-auto max-w-md px-4 py-14"><div className={`${cardCls} p-6 text-center sm:p-8`}>
+      <h1 className="font-display text-2xl font-bold">You&apos;re already logged in</h1>
+      <p className="mt-2 text-sm text-zinc-500">{user.name} ({user.email}) · {user.role || "user"}</p>
+      <p className="mt-1 text-sm text-zinc-500">Redirecting you to your dashboard…</p>
+      <div className="mt-6 flex justify-center gap-2">
+        <Link href="/dashboard" className={btnPrimary}>Go to Dashboard</Link>
+        <button onClick={async () => { await signOut(); router.push("/signup"); router.refresh(); }} className={btnGhost}>Logout</button>
+      </div>
+    </div></div>
+  );
   async function submit(e) {
     e.preventDefault(); setBusy(true);
     let error;
