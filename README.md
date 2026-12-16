@@ -69,8 +69,9 @@ The client application provides an intuitive interface for Customers, Vendors, a
 Create a `.env.local` file in the client root directory.
 
 ```env
-NEXT_PUBLIC_SERVER_URL=
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+NEXT_PUBLIC_SERVER_URL=http://localhost:8000
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_51Un7unCPrWhPJKjEfgrKyYIGybo0pNhu3lhr9v0lCJsZEpCadYBOpPh5yNoSsFuEPQSQLgbjfZTcUdsTtkNuMyKL00HwbYoEFz
+
 ```
 
 Do not expose secret keys in client-side environment variables.
