@@ -1,69 +1,51 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { apiGet } from "../lib/api";
+import ProductCard from "../components/ProductCard";
+import { Empty, ErrorBox, Spinner } from "../components/ui";
 
 export default function Home() {
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState("");
+  const load = () => { /* eslint-disable-next-line react-hooks/set-state-in-effect */ setError(""); apiGet("/api/products/public?limit=6").then((d) => setItems(d.items)).catch((e) => { setError(e.message); setItems([]); }); };
+  useEffect(load, []);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div>
+      <section className="border-b border-zinc-800 bg-black text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:py-24">
+          <div>
+            <h1 className="font-display text-4xl font-extrabold leading-tight md:text-6xl">Fresh pizza, straight from local ovens.</h1>
+            <p className="mt-4 max-w-md text-zinc-400">Browse approved pizzas from nearby vendors, order in seconds, and follow along as your vendor accepts and completes your order.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/browse" className="rounded-full bg-red-600 px-6 py-3 font-semibold hover:bg-red-500">Browse Pizzas</Link>
+              <Link href="/signup" className="rounded-full border border-zinc-700 px-6 py-3 font-semibold hover:border-red-600">Sell Pizza</Link>
+            </div>
+          </div>
+          <div className="mx-auto flex h-72 w-72 items-center justify-center rounded-full border-8 border-amber-500/80 bg-zinc-900 shadow-2xl md:h-96 md:w-96" aria-hidden>
+            <div className="text-center"><p className="font-display text-3xl font-extrabold tracking-widest text-amber-400">PIZZA</p><p className="mt-1 text-xs tracking-widest text-red-500">FRESH · HOT · FAST</p></div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="grid gap-4 md:grid-cols-3">
+          {[["Pizza", "Wood-fired style pies with your favourite toppings.", "/browse"], ["Order in minutes", "Pick a pizza, choose quantity, place your order.", "/browse"], ["Sell your pizza", "Vendors activate Premium once and add unlimited products.", "/signup"]].map(([t, d, href]) => (
+            <Link key={t} href={href} className="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+              <h2 className="font-display text-xl font-bold">{t}</h2><p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{d}</p>
+            </Link>
+          ))}
         </div>
-      </main>
+        <div className="mt-14 flex items-end justify-between">
+          <h2 className="font-display text-3xl font-extrabold">Featured pizzas</h2>
+          <Link href="/browse" className="text-sm font-semibold text-red-600 hover:underline">See all</Link>
+        </div>
+        <div className="mt-6">
+          {error && <ErrorBox message={error} onRetry={load} />}
+          {!items ? <Spinner /> : items.length === 0 ? <Empty title="No pizzas yet" hint="Approved vendor pizzas will appear here soon." /> : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => <ProductCard key={p._id} product={p} />)}</div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
